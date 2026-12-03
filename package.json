@@ -1,6 +1,6 @@
 {
   "name": "@prismalyst/eslint-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ESLint plugin for Prismalyst. Detect unsafe Prisma queries and common mistakes directly in your code.",
   "type": "module",
   "repository": {
