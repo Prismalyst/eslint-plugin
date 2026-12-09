@@ -36,8 +36,8 @@
   },
   "dependencies": {
     "@prisma/get-dmmf": "^7.10.1",
-    "@prismalyst/core": "^0.1.1",
-    "@typescript-eslint/utils": "^8.74.0"
+    "@prismalyst/core": "^0.2.0",
+    "@typescript-eslint/utils": "^8.75.0"
   },
   "peerDependencies": {
     "eslint": ">=10.0.0",
@@ -46,14 +46,14 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@prisma/dmmf": "^7.10.1",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
-    "rollup": "^4.69.3",
+    "rollup": "^4.70.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   }
 }
