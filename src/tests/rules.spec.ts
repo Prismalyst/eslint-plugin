@@ -28,4 +28,31 @@ describe('Rules', () => {
       expect(rules[name].meta.messages[messageId]).toBeDefined();
     }
   });
+
+  it.each(Object.keys(RULES_MAP) as (keyof typeof RULES_MAP)[])(
+    '%s should accept and default the shared ignoredFiles option',
+    (name) => {
+      const { meta } = RULES_MAP[name];
+
+      expect(meta.defaultOptions?.[0]).toHaveProperty('ignoredFiles', []);
+      expect(meta.schema[0]).toMatchObject({
+        type: 'object',
+        properties: {
+          ignoredFiles: {
+            type: 'array',
+            items: { type: 'string' },
+          },
+        },
+      });
+    },
+  );
+
+  it('should use numeric schemas for the core numeric options', () => {
+    const maxTakeProperties = RULES_MAP['max-take'].meta.schema[0].properties;
+    const offsetProperties = RULES_MAP['no-deep-offset-pagination'].meta.schema[0].properties;
+
+    expect(maxTakeProperties?.max).toMatchObject({ type: 'number' });
+    expect(offsetProperties?.max).toMatchObject({ type: 'number' });
+    expect(offsetProperties?.min).toMatchObject({ type: 'number' });
+  });
 });
