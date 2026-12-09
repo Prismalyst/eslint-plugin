@@ -4,7 +4,7 @@ Find risky Prisma queries and common query-performance mistakes while linting Ty
 
 Analysis does not execute queries or require a database connection. Reports need review: static analysis cannot prove query safety or predict database performance.
 
-**0.1.0 is an early beta for Prisma 7.** See [known limitations](#known-limitations) before enabling every rule in CI.
+**Current Prismalyst version is an early beta for Prisma 7.** See [known limitations](#known-limitations) before enabling every rule in CI.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Analysis does not execute queries or require a database connection. Reports need
 - A generated Prisma 7 client and a TypeScript project that includes the files being linted.
 - A discoverable `schema.prisma` when enabling any of the four schema-dependent rules.
 
-Prisma 8 and TypeScript 7 are outside the 0.1.0 support scope.
+Prisma 8 and TypeScript 7 are outside the current support scope.
 
 ## Installation
 
@@ -35,8 +35,9 @@ npx prisma generate
 Create or update `eslint.config.mjs` at your project root:
 
 ```js
-import prismalyst from '@prismalyst/eslint-plugin';
 import tseslint from 'typescript-eslint';
+
+import prismalyst from '@prismalyst/eslint-plugin';
 
 export default [
   {
@@ -77,28 +78,33 @@ Add a `rules` property to the TypeScript configuration object in the quick start
 ```js
 rules: {
   ...prismalyst.configs.all.rules,
-  '@prismalyst/max-take': ['error', { max: 50 }],
-  '@prismalyst/no-deep-offset-pagination': ['warn', { max: 500, min: -500 }],
+  '@prismalyst/max-take': ['error', { ignoredFiles: [], max: 50 }],
+  '@prismalyst/no-deep-offset-pagination': [
+    'warn',
+    { ignoredFiles: [], max: 500, min: -500 },
+  ],
   '@prismalyst/no-floating-prisma-promise': 'off',
   '@prismalyst/no-prisma-client-in-function': [
     'warn',
     {
-      ignoredFiles: ['scripts/setup.ts'],
+      ignoredFiles: ['**/scripts/setup.ts'],
       allowedFunctionsNames: ['main', 'seed', 'createPrismaClient'],
-      allowInTests: true,
     },
   ],
   '@prismalyst/no-disconnect-in-request-flow': [
     'warn',
     {
-      ignoredFiles: ['src/shutdown.ts'],
-      allowInTests: true,
+      ignoredFiles: ['**/src/shutdown.ts'],
     },
   ],
 },
 ```
 
-`ignoredFiles` in these two rules matches **case-sensitive path substrings**, not glob patterns. `allowedFunctionsNames` matches function declarations, not arrow-function variable names or class method names. Test exemptions match paths containing `.test.` or `.spec.`; a directory named `tests` alone is insufficient.
+Every rule accepts `ignoredFiles`, an array of glob patterns matched against normalized file paths.
+The plugin defaults it to an empty array. There is no automatic exemption for test files; add a
+pattern such as `'**/*.spec.ts'` or `'**/*.test.ts'` if those files should be ignored.
+`allowedFunctionsNames` applies only to named function declarations, not arrow-function variable
+names or class method names.
 
 ### Override rules for specific files
 
@@ -146,7 +152,7 @@ plugins: { '@prismalyst': prismalyst },
 rules: {
   '@prismalyst/require-where-delete-many': 'error',
   '@prismalyst/require-where-update-many': 'error',
-  '@prismalyst/max-take': ['warn', { max: 100 }],
+  '@prismalyst/max-take': ['warn', { ignoredFiles: [], max: 100 }],
 },
 ```
 
@@ -154,33 +160,33 @@ rules: {
 
 The following severities are the defaults in `configs.all`. All rules require TypeScript type information; only the four marked **Yes** also load the Prisma schema. Follow each link for examples and detailed limitations.
 
-| Rule | Default | Requires schema | Checks |
-| --- | --- | --- | --- |
-| [no-unsafe-raw-sql](https://github.com/Prismalyst/core/blob/main/documentation/no-unsafe-raw-sql.md) | warn | No | Calls to unsafe raw SQL APIs. |
-| [no-dynamic-raw-query](https://github.com/Prismalyst/core/blob/main/documentation/no-dynamic-raw-query.md) | warn | No | Interpolated templates passed to unsafe raw SQL APIs. |
-| [no-unsafe-prisma-raw](https://github.com/Prismalyst/core/blob/main/documentation/no-unsafe-prisma-raw.md) | warn | No | Dynamic values passed to `Prisma.raw()`. |
-| [no-floating-prisma-promise](https://github.com/Prismalyst/core/blob/main/documentation/no-floating-prisma-promise.md) | error | No | Query promises without a recognized await or return. |
-| [require-where-delete-many](https://github.com/Prismalyst/core/blob/main/documentation/require-where-delete-many.md) | error | No | Missing, undefined, or empty `where` on `deleteMany`. |
-| [require-where-update-many](https://github.com/Prismalyst/core/blob/main/documentation/require-where-update-many.md) | error | No | Missing, undefined, or empty `where` on `updateMany`. |
-| [no-query-in-loop](https://github.com/Prismalyst/core/blob/main/documentation/no-query-in-loop.md) | warn | No | Queries in loops and selected array callbacks. |
-| [max-take](https://github.com/Prismalyst/core/blob/main/documentation/max-take.md) | warn | No | Missing `take` or resolved values above the configured maximum. |
-| [no-deep-offset-pagination](https://github.com/Prismalyst/core/blob/main/documentation/no-deep-offset-pagination.md) | warn | No | Resolved `skip` values outside the configured range. |
-| [no-prisma-client-in-function](https://github.com/Prismalyst/core/blob/main/documentation/no-prisma-client-in-function.md) | warn | No | Client construction inside functions and methods, with exceptions. |
-| [no-disconnect-in-request-flow](https://github.com/Prismalyst/core/blob/main/documentation/no-disconnect-in-request-flow.md) | warn | No | Disconnection outside explicitly allowed files. |
-| [no-root-client-in-transaction](https://github.com/Prismalyst/core/blob/main/documentation/no-root-client-in-transaction.md) | error | No | Root-client calls inside interactive transactions. |
-| [no-unindexed-filter](https://github.com/Prismalyst/core/blob/main/documentation/no-unindexed-filter.md) | warn | Yes | Top-level filter keys absent from model indexes. |
-| [unstable-pagination](https://github.com/Prismalyst/core/blob/main/documentation/unstable-pagination.md) | warn | Yes | Non-unique ordering when `take` and `orderBy` are present. |
-| [warn-cascade-delete](https://github.com/Prismalyst/core/blob/main/documentation/warn-cascade-delete.md) | warn | Yes | Deletes of models with incoming cascade relations. |
-| [limit-relation-loading](https://github.com/Prismalyst/core/blob/main/documentation/limit-relation-loading.md) | warn | Yes | Loaded list relations without their own `take`. |
+| Rule                                                                                                                         | Default | Requires schema | Checks                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------- | --------------- | ------------------------------------------------------------------ |
+| [no-unsafe-raw-sql](https://github.com/Prismalyst/core/blob/main/documentation/no-unsafe-raw-sql.md)                         | warn    | No              | Calls to unsafe raw SQL APIs.                                      |
+| [no-dynamic-raw-query](https://github.com/Prismalyst/core/blob/main/documentation/no-dynamic-raw-query.md)                   | warn    | No              | Interpolated templates passed to unsafe raw SQL APIs.              |
+| [no-unsafe-prisma-raw](https://github.com/Prismalyst/core/blob/main/documentation/no-unsafe-prisma-raw.md)                   | warn    | No              | Dynamic values passed to `Prisma.raw()`.                           |
+| [no-floating-prisma-promise](https://github.com/Prismalyst/core/blob/main/documentation/no-floating-prisma-promise.md)       | error   | No              | Query promises without a recognized await or return.               |
+| [require-where-delete-many](https://github.com/Prismalyst/core/blob/main/documentation/require-where-delete-many.md)         | error   | No              | Missing, undefined, or empty `where` on `deleteMany`.              |
+| [require-where-update-many](https://github.com/Prismalyst/core/blob/main/documentation/require-where-update-many.md)         | error   | No              | Missing, undefined, or empty `where` on `updateMany`.              |
+| [no-query-in-loop](https://github.com/Prismalyst/core/blob/main/documentation/no-query-in-loop.md)                           | warn    | No              | Queries in loops and selected array callbacks.                     |
+| [max-take](https://github.com/Prismalyst/core/blob/main/documentation/max-take.md)                                           | warn    | No              | Missing `take` or resolved values above the configured maximum.    |
+| [no-deep-offset-pagination](https://github.com/Prismalyst/core/blob/main/documentation/no-deep-offset-pagination.md)         | warn    | No              | Resolved `skip` values outside the configured range.               |
+| [no-prisma-client-in-function](https://github.com/Prismalyst/core/blob/main/documentation/no-prisma-client-in-function.md)   | warn    | No              | Client construction inside functions and methods, with exceptions. |
+| [no-disconnect-in-request-flow](https://github.com/Prismalyst/core/blob/main/documentation/no-disconnect-in-request-flow.md) | warn    | No              | Disconnection outside explicitly allowed files.                    |
+| [no-root-client-in-transaction](https://github.com/Prismalyst/core/blob/main/documentation/no-root-client-in-transaction.md) | error   | No              | Root-client calls inside interactive transactions.                 |
+| [no-unindexed-filter](https://github.com/Prismalyst/core/blob/main/documentation/no-unindexed-filter.md)                     | warn    | Yes             | Top-level filter keys absent from model indexes.                   |
+| [unstable-pagination](https://github.com/Prismalyst/core/blob/main/documentation/unstable-pagination.md)                     | warn    | Yes             | Non-unique ordering when `take` and `orderBy` are present.         |
+| [warn-cascade-delete](https://github.com/Prismalyst/core/blob/main/documentation/warn-cascade-delete.md)                     | warn    | Yes             | Deletes of models with incoming cascade relations.                 |
+| [limit-relation-loading](https://github.com/Prismalyst/core/blob/main/documentation/limit-relation-loading.md)               | warn    | Yes             | Loaded list relations without their own `take`.                    |
 
-Four rules accept options. Their defaults are:
+All rules accept `ignoredFiles`; the plugin defaults it to `[]`. Three rules also accept
+rule-specific options:
 
-| Rule | Default options |
-| --- | --- |
-| `max-take` | `{ max: 100 }` |
-| `no-deep-offset-pagination` | `{ max: 1000, min: -1000 }` |
-| `no-prisma-client-in-function` | `{ ignoredFiles: [], allowedFunctionsNames: ['main', 'seed'], allowInTests: true }` |
-| `no-disconnect-in-request-flow` | `{ ignoredFiles: [], allowInTests: true }` |
+| Rule                           | Default options                                                   |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `max-take`                     | `{ ignoredFiles: [], max: 100 }`                                  |
+| `no-deep-offset-pagination`    | `{ ignoredFiles: [], max: 1000, min: -1000 }`                     |
+| `no-prisma-client-in-function` | `{ ignoredFiles: [], allowedFunctionsNames: ['main', 'seed'] }`   |
 
 ## Schema discovery
 

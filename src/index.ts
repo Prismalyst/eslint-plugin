@@ -6,7 +6,7 @@ import { createRulesList } from './rules/create-rules-list.js';
 const plugin: TSESLint.FlatConfig.Plugin = {
   meta: {
     name: 'eslint-plugin-prismalyst',
-    version: '0.1.0',
+    version: '0.2.0',
   },
   rules: {
     ...createRulesList(),

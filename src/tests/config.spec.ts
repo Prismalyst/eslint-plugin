@@ -32,28 +32,10 @@ describe('Configs', () => {
     expect(severity).toBe(expectedSeverity);
   });
 
-  it.each([
-    {
-      name: 'max-take',
-      options: { max: 100 },
-    },
-    {
-      name: 'no-deep-offset-pagination',
-      options: { max: 1_000, min: -1_000 },
-    },
-    {
-      name: 'no-prisma-client-in-function',
-      options: {
-        ignoredFiles: [],
-        allowedFunctionsNames: ['main', 'seed'],
-        allowInTests: true,
-      },
-    },
-    {
-      name: 'no-disconnect-in-request-flow',
-      options: { ignoredFiles: [], allowInTests: true },
-    },
-  ] as const)('$name should have the expected default options', ({ name, options }) => {
-    expect(all.rules[`@prismalyst/${name}`]).toEqual(['warn', options]);
+  it.each(RULES_LIST)('$name should use its default options', ({ name }) => {
+    const config = all.rules[`@prismalyst/${name}`];
+    const expectedOptions = RULES_MAP[name].meta.defaultOptions[0];
+
+    expect(Array.isArray(config) ? config[1] : undefined).toEqual(expectedOptions);
   });
 });
