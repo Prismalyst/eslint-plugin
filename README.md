@@ -78,28 +78,33 @@ Add a `rules` property to the TypeScript configuration object in the quick start
 ```js
 rules: {
   ...prismalyst.configs.all.rules,
-  '@prismalyst/max-take': ['error', { max: 50 }],
-  '@prismalyst/no-deep-offset-pagination': ['warn', { max: 500, min: -500 }],
+  '@prismalyst/max-take': ['error', { ignoredFiles: [], max: 50 }],
+  '@prismalyst/no-deep-offset-pagination': [
+    'warn',
+    { ignoredFiles: [], max: 500, min: -500 },
+  ],
   '@prismalyst/no-floating-prisma-promise': 'off',
   '@prismalyst/no-prisma-client-in-function': [
     'warn',
     {
-      ignoredFiles: ['scripts/setup.ts'],
+      ignoredFiles: ['**/scripts/setup.ts'],
       allowedFunctionsNames: ['main', 'seed', 'createPrismaClient'],
-      allowInTests: true,
     },
   ],
   '@prismalyst/no-disconnect-in-request-flow': [
     'warn',
     {
-      ignoredFiles: ['src/shutdown.ts'],
-      allowInTests: true,
+      ignoredFiles: ['**/src/shutdown.ts'],
     },
   ],
 },
 ```
 
-`ignoredFiles` in these two rules matches **case-sensitive path substrings**, not glob patterns. `allowedFunctionsNames` matches function declarations, not arrow-function variable names or class method names. Test exemptions match paths containing `.test.` or `.spec.`; a directory named `tests` alone is insufficient.
+Every rule accepts `ignoredFiles`, an array of glob patterns matched against normalized file paths.
+The plugin defaults it to an empty array. There is no automatic exemption for test files; add a
+pattern such as `'**/*.spec.ts'` or `'**/*.test.ts'` if those files should be ignored.
+`allowedFunctionsNames` applies only to named function declarations, not arrow-function variable
+names or class method names.
 
 ### Override rules for specific files
 
@@ -147,7 +152,7 @@ plugins: { '@prismalyst': prismalyst },
 rules: {
   '@prismalyst/require-where-delete-many': 'error',
   '@prismalyst/require-where-update-many': 'error',
-  '@prismalyst/max-take': ['warn', { max: 100 }],
+  '@prismalyst/max-take': ['warn', { ignoredFiles: [], max: 100 }],
 },
 ```
 
@@ -174,14 +179,14 @@ The following severities are the defaults in `configs.all`. All rules require Ty
 | [warn-cascade-delete](https://github.com/Prismalyst/core/blob/main/documentation/warn-cascade-delete.md)                     | warn    | Yes             | Deletes of models with incoming cascade relations.                 |
 | [limit-relation-loading](https://github.com/Prismalyst/core/blob/main/documentation/limit-relation-loading.md)               | warn    | Yes             | Loaded list relations without their own `take`.                    |
 
-Four rules accept options. Their defaults are:
+All rules accept `ignoredFiles`; the plugin defaults it to `[]`. Three rules also accept
+rule-specific options:
 
-| Rule                            | Default options                                                                     |
-| ------------------------------- | ----------------------------------------------------------------------------------- |
-| `max-take`                      | `{ max: 100 }`                                                                      |
-| `no-deep-offset-pagination`     | `{ max: 1000, min: -1000 }`                                                         |
-| `no-prisma-client-in-function`  | `{ ignoredFiles: [], allowedFunctionsNames: ['main', 'seed'], allowInTests: true }` |
-| `no-disconnect-in-request-flow` | `{ ignoredFiles: [], allowInTests: true }`                                          |
+| Rule                           | Default options                                                   |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `max-take`                     | `{ ignoredFiles: [], max: 100 }`                                  |
+| `no-deep-offset-pagination`    | `{ ignoredFiles: [], max: 1000, min: -1000 }`                     |
+| `no-prisma-client-in-function` | `{ ignoredFiles: [], allowedFunctionsNames: ['main', 'seed'] }`   |
 
 ## Schema discovery
 
