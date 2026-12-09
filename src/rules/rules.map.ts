@@ -16,7 +16,16 @@ export const RULES_MAP = {
         noUnsafeRawSQL:
           'Unsafe raw-query API requires explicit review, prefer TypedSQL or tagged templates',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-dynamic-raw-query': {
@@ -31,7 +40,16 @@ export const RULES_MAP = {
       messages: {
         noDynamicRawQuery: 'Dynamic value is interpolated into unsafe raw SQL',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-unsafe-prisma-raw': {
@@ -46,7 +64,16 @@ export const RULES_MAP = {
       messages: {
         noUnsafePrismaRaw: 'Dynamic value passed to Prisma.raw() can enable SQL injection',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-floating-prisma-promise': {
@@ -59,10 +86,18 @@ export const RULES_MAP = {
         requiresTypeChecking: true,
       },
       messages: {
-        noFloatingPrismaPromise:
-          'Prisma query promise must be awaited, returned, or otherwise handled',
+        noFloatingPrismaPromise: 'Prisma query promise must be awaited or returned',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'require-where-delete-many': {
@@ -77,7 +112,16 @@ export const RULES_MAP = {
       messages: {
         requireWhereDeleteMany: 'deleteMany() without "where" deletes every record',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'require-where-update-many': {
@@ -92,7 +136,16 @@ export const RULES_MAP = {
       messages: {
         requireWhereUpdateMany: 'updateMany() without "where" updates every record',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-query-in-loop': {
@@ -107,7 +160,16 @@ export const RULES_MAP = {
       messages: {
         noQueryInLoop: 'Prisma query inside a loop may cause an N+1 query pattern',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'max-take': {
@@ -126,12 +188,13 @@ export const RULES_MAP = {
         {
           type: 'object',
           properties: {
-            max: { type: 'integer', minimum: 1 },
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+            max: { type: 'number' },
           },
           additionalProperties: false,
         },
       ],
-      defaultOptions: [{ max: 100 }],
+      defaultOptions: [{ ignoredFiles: [], max: 100 }],
     },
   },
   'no-deep-offset-pagination': {
@@ -151,13 +214,14 @@ export const RULES_MAP = {
         {
           type: 'object',
           properties: {
-            max: { type: 'integer' },
-            min: { type: 'integer' },
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+            max: { type: 'number' },
+            min: { type: 'number' },
           },
           additionalProperties: false,
         },
       ],
-      defaultOptions: [{ max: 1_000, min: -1_000 }],
+      defaultOptions: [{ ignoredFiles: [], max: 1_000, min: -1_000 }],
     },
   },
   'no-prisma-client-in-function': {
@@ -165,12 +229,12 @@ export const RULES_MAP = {
     meta: {
       type: 'suggestion',
       docs: {
-        description: 'Disallow creating PrismaClient inside a request or service function',
+        description: 'Disallow PrismaClient construction inside functions and methods',
         recommended: true,
         requiresTypeChecking: true,
       },
       messages: {
-        noPrismaClientInFunction: 'Do not create PrismaClient inside a request or service function',
+        noPrismaClientInFunction: 'Do not create PrismaClient inside a function or method',
       },
       schema: [
         {
@@ -178,7 +242,6 @@ export const RULES_MAP = {
           properties: {
             ignoredFiles: { type: 'array', items: { type: 'string' } },
             allowedFunctionsNames: { type: 'array', items: { type: 'string' } },
-            allowInTests: { type: 'boolean' },
           },
           additionalProperties: false,
         },
@@ -187,7 +250,6 @@ export const RULES_MAP = {
         {
           ignoredFiles: [],
           allowedFunctionsNames: ['main', 'seed'],
-          allowInTests: true,
         },
       ],
     },
@@ -197,30 +259,23 @@ export const RULES_MAP = {
     meta: {
       type: 'suggestion',
       docs: {
-        description: 'Disallow disconnecting PrismaClient in request flow',
+        description: 'Disallow $disconnect calls outside ignored files',
         recommended: true,
         requiresTypeChecking: true,
       },
       messages: {
-        noDisconnectInRequestFlow:
-          'Do not disconnect PrismaClient in request flow, disconnect during application shutdown',
+        noDisconnectInRequestFlow: 'Do not call $disconnect outside configured ignored files',
       },
       schema: [
         {
           type: 'object',
           properties: {
             ignoredFiles: { type: 'array', items: { type: 'string' } },
-            allowInTests: { type: 'boolean' },
           },
           additionalProperties: false,
         },
       ],
-      defaultOptions: [
-        {
-          ignoredFiles: [],
-          allowInTests: true,
-        },
-      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-root-client-in-transaction': {
@@ -236,7 +291,16 @@ export const RULES_MAP = {
         noRootClientInTransaction:
           'Do not use root client in transaction, use transaction client instead',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'no-unindexed-filter': {
@@ -251,7 +315,16 @@ export const RULES_MAP = {
       messages: {
         noUnindexedFilter: 'Consider using indexed filter',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'unstable-pagination': {
@@ -267,7 +340,16 @@ export const RULES_MAP = {
         unstablePagination:
           'Pagination orderBy does not define a unique order. Add a unique tie-breaker (for example id)',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'warn-cascade-delete': {
@@ -282,7 +364,16 @@ export const RULES_MAP = {
       messages: {
         warnCascadeDelete: 'Deleting may cascade to related records according to schema.prisma.',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
   'limit-relation-loading': {
@@ -298,7 +389,16 @@ export const RULES_MAP = {
         limitRelationLoading:
           'Loading a list relation without "take" may return too many records. Add "take" to the relation options.',
       },
-      schema: [],
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            ignoredFiles: { type: 'array', items: { type: 'string' } },
+          },
+          additionalProperties: false,
+        },
+      ],
+      defaultOptions: [{ ignoredFiles: [] }],
     },
   },
 } as const satisfies {
